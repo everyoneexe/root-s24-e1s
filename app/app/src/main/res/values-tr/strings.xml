@@ -15,6 +15,8 @@
     <string name="install_tap_retry">Tekrar denemek için dokun</string>
     <string name="install_tap_manager">KernelSU yüklemek için dokun</string>
     <string name="install_tap_open_manager">KernelSU açmak için dokun</string>
+    <string name="install_tap_install_selected_manager">%1$s yüklemek için dokun</string>
+    <string name="install_tap_open_selected_manager">%1$s açmak için dokun</string>
     <string name="device">Cihaz</string>
     <string name="firmware">Yazılım</string>
     <string name="system">Sistem</string>
@@ -31,6 +33,7 @@
     <string name="status_checking">Cihaz kontrol ediliyor</string>
     <string name="status_not_rooted">Root yok</string>
     <string name="status_rooted">KernelSU aktif</string>
+    <string name="status_manager_active">%1$s aktif</string>
     <string name="status_unsupported">Desteklenmeyen cihaz</string>
     <string name="status_staging">Payload\'lar kopyalanıyor</string>
     <string name="status_exploit_running">Kernel exploit çalışıyor</string>

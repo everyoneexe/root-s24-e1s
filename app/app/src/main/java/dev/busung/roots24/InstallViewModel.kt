@@ -88,9 +88,10 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                 ShizukuController.pingUntilRunning(1_500L)
             }
             if (KernelSuProbe.isActive(app)) {
+                val managerLabel = AppPreferences.resolvedRootManager(app).label
                 mutableState.value = InstallUiState(
                     phase = InstallPhase.Installed,
-                    message = app.getString(R.string.status_rooted),
+                    message = app.getString(R.string.status_manager_active, managerLabel),
                     supported = device.supported,
                 )
                 return@launch
@@ -163,14 +164,16 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
                     )
                 }
 
-                setPhase(InstallPhase.Installed, app.getString(R.string.status_rooted))
+                val managerLabel = AppPreferences.resolvedRootManager(app).label
+                setPhase(InstallPhase.Installed, app.getString(R.string.status_manager_active, managerLabel))
                 appendLog("[+] ${app.getString(R.string.log_install_complete)}")
                 finishHistory(InstallRunResult.Succeeded)
             } catch (error: Throwable) {
                 if (KernelSuProbe.isSuBinaryWorking() || KernelSuProbe.isActive(app)) {
                     InstallReceipt.store(app)
                     appendLog("[+] KernelSU is Live (recovered from ${error.javaClass.simpleName})")
-                    setPhase(InstallPhase.Installed, app.getString(R.string.status_rooted))
+                    val managerLabel = AppPreferences.resolvedRootManager(app).label
+                    setPhase(InstallPhase.Installed, app.getString(R.string.status_manager_active, managerLabel))
                     appendLog("[+] ${app.getString(R.string.log_install_complete)}")
                     finishHistory(InstallRunResult.Succeeded)
                 } else {
@@ -407,23 +410,8 @@ class InstallViewModel(application: Application) : AndroidViewModel(application)
         return staged
     }
 
-    private fun preferredManagerPackage(): String {
-        val configured = AppPreferences.rootManager(app)
-        if (configured != RootManager.Auto && configured.packageName != null) {
-            return configured.packageName
-        }
-        return if (app.packageManager.getLaunchIntentForPackage("me.weishu.kernelsu") != null) {
-            "me.weishu.kernelsu"
-        } else if (app.packageManager.getLaunchIntentForPackage("com.rifsxd.ksunext") != null) {
-            "com.rifsxd.ksunext"
-        } else if (app.packageManager.getLaunchIntentForPackage("com.sukisu.nova") != null) {
-            "com.sukisu.nova"
-        } else if (app.packageManager.getLaunchIntentForPackage("com.sukisu.ultra") != null) {
-            "com.sukisu.ultra"
-        } else {
-            "me.weishu.kernelsu"
-        }
-    }
+    private fun preferredManagerPackage(): String =
+        AppPreferences.resolvedRootManager(app).packageName ?: "me.weishu.kernelsu"
 
     private fun shizukuEnvironment(helperPath: String, ksudPath: String): Array<String> = arrayOf(
         "EXPLOIT_ATTEMPTS=$EXPLOIT_ATTEMPTS",

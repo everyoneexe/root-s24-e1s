@@ -28,12 +28,42 @@ enum class AppThemeMode(val storedValue: String) {
     }
 }
 
-enum class RootManager(val storedValue: String, val packageName: String?, val label: String) {
-    KernelSU("kernelsu", "me.weishu.kernelsu", "KernelSU"),
-    KernelSUNext("ksunext", "com.rifsxd.ksunext", "KernelSU Next"),
-    SukiSU("sukisu", "com.sukisu.nova", "SukiSU Nova"),
-    SukiSUUltra("sukisu_ultra", "com.sukisu.ultra", "SukiSU Ultra"),
-    Auto("auto", null, "Auto-detect");
+enum class RootManager(
+    val storedValue: String,
+    val packageName: String?,
+    val label: String,
+    val releaseUrl: String,
+) {
+    KernelSU(
+        "kernelsu",
+        "me.weishu.kernelsu",
+        "KernelSU",
+        "https://github.com/tiann/KernelSU/releases/download/v3.3.0/KernelSU_v3.3.0_32601-release.apk",
+    ),
+    KernelSUNext(
+        "ksunext",
+        "com.rifsxd.ksunext",
+        "KernelSU Next",
+        "https://github.com/KernelSU-Next/KernelSU-Next/releases",
+    ),
+    SukiSU(
+        "sukisu",
+        "com.sukisu.nova",
+        "SukiSU Nova",
+        "https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases",
+    ),
+    SukiSUUltra(
+        "sukisu_ultra",
+        "com.sukisu.ultra",
+        "SukiSU Ultra",
+        "https://github.com/SukiSU-Ultra/SukiSU-Ultra/releases",
+    ),
+    Auto(
+        "auto",
+        null,
+        "Auto-detect",
+        "https://github.com/tiann/KernelSU/releases/download/v3.3.0/KernelSU_v3.3.0_32601-release.apk",
+    );
 
     companion object {
         fun fromStoredValue(value: String?): RootManager =
@@ -89,6 +119,20 @@ object AppPreferences {
 
     fun setRootManager(context: Context, manager: RootManager) {
         prefs(context).edit().putString(ROOT_MANAGER, manager.storedValue).apply()
+    }
+
+    fun resolvedRootManager(context: Context): RootManager {
+        val configured = rootManager(context)
+        if (configured != RootManager.Auto) return configured
+        val candidates = listOf(
+            RootManager.KernelSU,
+            RootManager.KernelSUNext,
+            RootManager.SukiSU,
+            RootManager.SukiSUUltra,
+        )
+        return candidates.firstOrNull { mgr ->
+            mgr.packageName?.let { context.packageManager.getLaunchIntentForPackage(it) } != null
+        } ?: RootManager.KernelSU
     }
 
     private const val EXPLOIT_ENGINE = "exploit_engine"

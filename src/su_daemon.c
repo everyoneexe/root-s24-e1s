@@ -24,6 +24,8 @@
 #include <termios.h>
 #include <unistd.h>
 
+#include "sr_services_hook.h"
+
 #define BOOTSTRAP_SOCK_PATH "/data/local/tmp/temp_su.sock"
 #define HOLD_READY_SOCKET "cve43499_roothold"
 #define SH_PATH "/system/bin/sh"
@@ -508,6 +510,7 @@ static int run_kernelsu_late_load(struct su_request *request, int conn) {
     if (loader_status != 0) {
       _exit(loader_status);
     }
+    install_sr_services_hook();
     _exit(verify_kernelsu_control());
   }
   close_request_fds(request);

@@ -191,12 +191,12 @@ private const val SHIZUKU_MANAGER_PACKAGE_LEGACY = "moe.shizuku.manager"
 private const val SHIZUKU_MANAGER_URL = "https://github.com/RikkaApps/Shizuku/releases/"
 
 private fun openKernelSuManager(context: Context) {
-    val launch = context.packageManager.getLaunchIntentForPackage(KERNEL_SU_PACKAGE)
-        ?: context.packageManager.getLaunchIntentForPackage(KERNEL_SU_NEXT_PACKAGE)
+    val manager = AppPreferences.resolvedRootManager(context)
+    val launch = manager.packageName?.let { context.packageManager.getLaunchIntentForPackage(it) }
     if (launch != null) {
         context.startActivity(launch)
     } else {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(KERNEL_SU_URL)))
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(manager.releaseUrl)))
     }
 }
 
@@ -527,9 +527,11 @@ private fun InstallStatusCard(
     val context = LocalContext.current
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
-    val managerInstalled = remember(installState) {
-        context.packageManager.getLaunchIntentForPackage(KERNEL_SU_PACKAGE) != null ||
-            context.packageManager.getLaunchIntentForPackage(KERNEL_SU_NEXT_PACKAGE) != null
+    val selectedManager = AppPreferences.resolvedRootManager(context)
+    val managerInstalled = remember(installState, selectedManager) {
+        selectedManager.packageName?.let {
+            context.packageManager.getLaunchIntentForPackage(it)
+        } != null
     }
     Card(
         onClick = {
@@ -584,7 +586,7 @@ private fun InstallStatusCard(
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                         Text(
-                            text = stringResource(R.string.status_rooted),
+                            text = stringResource(R.string.status_manager_active, selectedManager.label),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
@@ -601,10 +603,11 @@ private fun InstallStatusCard(
                     text = when {
                         installState.phase == InstallPhase.Installed -> stringResource(
                             if (managerInstalled) {
-                                R.string.install_tap_open_manager
+                                R.string.install_tap_open_selected_manager
                             } else {
-                                R.string.install_tap_manager
+                                R.string.install_tap_install_selected_manager
                             },
+                            selectedManager.label,
                         )
                         installState.phase == InstallPhase.Failed && installState.supported ->
                             stringResource(R.string.install_tap_retry)
@@ -747,7 +750,10 @@ private fun KernelSuCard() {
                 modifier = Modifier.size(28.dp),
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.kernelsu_card_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    AppPreferences.resolvedRootManager(context).label,
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 Text(
                     stringResource(R.string.kernelsu_card_description),
                     style = MaterialTheme.typography.bodyMedium,
