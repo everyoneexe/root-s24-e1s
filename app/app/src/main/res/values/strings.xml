@@ -136,9 +136,9 @@
     <string name="action_keep_enabled">Keep Enabled</string>
     <string name="shizuku_disabled_warning">Shizuku is disabled: Success rate is significantly lower.</string>
     <string name="install_waiting_uptime_title">Waiting for Safe Uptime</string>
-    <string name="install_waiting_uptime_subtitle">Auto-starting in %1$d seconds (target: 01:30)...</string>
-    <string name="install_waiting_uptime_log">[*] System recently booted (%2$s).\n[*] Waiting for kernel stability (%1$d seconds remaining)...\n[*] Root exploit will start automatically once target uptime (01:30) is reached.\n[*] Tap \'Start Now\' below if you want to skip waiting.</string>
+    <string name="install_waiting_uptime_subtitle">Auto-starting in %1$d seconds (target: 03:00)...</string>
+    <string name="install_waiting_uptime_log">[*] System recently booted (%2$s).\n[*] Waiting for kernel stability (%1$d seconds remaining)...\n[*] Root exploit will start automatically once target uptime (03:00) is reached.\n[*] Tap \'Start Now\' below if you want to skip waiting.</string>
     <string name="install_skip_wait">Start Now</string>
-    <string name="install_tap_queue_auto">Tap to start (auto-starts at 01:30)</string>
+    <string name="install_tap_queue_auto">Tap to start (auto-starts at 03:00)</string>
     <string name="action_confirm_and_queue">Confirm &amp; Auto-Start</string>
 </resources>
